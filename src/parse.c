@@ -36,18 +36,19 @@ static void	free_split_arr(char **arr)
 	free(arr);
 }
 
-static void	add_number(t_stack **stack_a, char *str)
+static int	add_number(t_stack **stack_a, char *str)
 {
 	long	nb;
 
 	if (!is_valid_int_str(str))
-		error_exit(stack_a, NULL);
+		return (0);
 	nb = ft_atol(str);
 	if (nb > INT_MAX || nb < INT_MIN)
-		error_exit(stack_a, NULL);
+		return (0);
 	if (has_duplicates(*stack_a, (int)nb))
-		error_exit(stack_a, NULL);
+		return (0);
 	stack_add_bottom(stack_a, stack_new((int)nb));
+	return (1);
 }
 
 t_stack	*parse_args(int argc, char **argv)
@@ -71,7 +72,11 @@ t_stack	*parse_args(int argc, char **argv)
 		j = 0;
 		while (args[j])
 		{
-			add_number(&stack_a, args[j]);
+			if (!add_number(&stack_a, args[j]))
+			{
+				free_split_arr(args);
+				error_exit(&stack_a, NULL);
+			}
 			j++;
 		}
 		free_split_arr(args);
