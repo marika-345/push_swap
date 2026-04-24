@@ -51,12 +51,28 @@ static int	add_number(t_stack **stack_a, char *str)
 	return (1);
 }
 
+static void	process_split(t_stack **stack_a, char **args)
+{
+	int	j;
+
+	j = 0;
+	while (args[j])
+	{
+		if (!add_number(stack_a, args[j]))
+		{
+			free_split_arr(args);
+			error_exit(stack_a, NULL);
+		}
+		j++;
+	}
+	free_split_arr(args);
+}
+
 t_stack	*parse_args(int argc, char **argv)
 {
 	t_stack	*stack_a;
 	char	**args;
 	int		i;
-	int		j;
 
 	stack_a = NULL;
 	i = 1;
@@ -69,17 +85,7 @@ t_stack	*parse_args(int argc, char **argv)
 				free_split_arr(args);
 			error_exit(&stack_a, NULL);
 		}
-		j = 0;
-		while (args[j])
-		{
-			if (!add_number(&stack_a, args[j]))
-			{
-				free_split_arr(args);
-				error_exit(&stack_a, NULL);
-			}
-			j++;
-		}
-		free_split_arr(args);
+		process_split(&stack_a, args);
 		i++;
 	}
 	return (stack_a);
